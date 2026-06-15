@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ເຄື່ອງມືສ້າງ Prompt ອັດສະລິຍະ</title>
+  
+  <!-- ນຳເຂົ້າ Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- ນຳເຂົ້າ Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Noto Sans Lao', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-800 p-4 md:p-8">
+  <div class="max-w-5xl mx-auto space-y-6">
+    
+    <!-- Header Section -->
+    <header class="text-center space-y-2 mb-8">
+      <div class="inline-flex items-center justify-center p-3 bg-indigo-100 text-indigo-600 rounded-full mb-2">
+        <i data-lucide="sparkles" class="w-8 h-8"></i>
+      </div>
+      <h1 class="text-3xl md:text-4xl font-bold text-gray-900">ເຄື່ອງມືສ້າງ Prompt ອັດສະລິຍະ</h1>
+      <p class="text-gray-500 max-w-2xl mx-auto">
+        ເລືອກໝວດໝູ່, ຕື່ມຂໍ້ມູນໃສ່ຊ່ອງວ່າງ, ແລ້ວຮັບ Prompt ທີ່ມີປະສິດທິພາບເພື່ອເອົາໄປໃຊ້ກັບ AI (ChatGPT, Gemini, Claude) ໄດ້ທັນທີ.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Left Column: Categories -->
+      <div class="lg:col-span-4 space-y-4">
+        <h2 class="text-lg font-semibold flex items-center text-gray-700">
+          <span class="bg-gray-800 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-sm mr-2">1</span>
+          ເລືອກໝວດໝູ່
+        </h2>
+        <div id="categories-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+          <!-- Categories ຈະຖືກ Render ຜ່ານ JavaScript ຢູ່ບ່ອນນີ້ -->
+        </div>
+      </div>
+
+      <!-- Right Column: Editor & Result -->
+      <div class="lg:col-span-8 space-y-6">
+        
+        <!-- Step 2: Select Template -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+          <h2 class="text-lg font-semibold flex items-center text-gray-700 mb-4">
+            <span class="bg-gray-800 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-sm mr-2">2</span>
+            ເລືອກຮູບແບບທີ່ຕ້ອງການ (Template)
+          </h2>
+          <div id="templates-container" class="flex flex-wrap gap-2">
+            <!-- Templates ຈະຖືກ Render ຜ່ານ JavaScript ຢູ່ບ່ອນນີ້ -->
+          </div>
+        </div>
+
+        <!-- Step 3: Form Inputs -->
+        <div class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-gray-100">
+           <h2 class="text-lg font-semibold flex items-center text-gray-700 mb-4">
+            <span class="bg-gray-800 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-sm mr-2">3</span>
+            ຕື່ມຂໍ້ມູນຂອງທ່ານ
+          </h2>
+          <div id="inputs-container" class="space-y-4">
+            <!-- Inputs ຈະຖືກ Render ຜ່ານ JavaScript ຢູ່ບ່ອນນີ້ -->
+          </div>
+        </div>
+
+        <!-- Step 4: Final Prompt Result -->
+        <div class="bg-indigo-50 p-1 rounded-2xl border border-indigo-100">
+          <div class="bg-white p-5 md:p-6 rounded-xl h-full">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-lg font-semibold flex items-center text-indigo-900">
+                <i data-lucide="sparkles" class="w-5 h-5 mr-2 text-indigo-500"></i>
+                Prompt ຂອງທ່ານ (ພ້ອມໃຊ້ງານ)
+              </h2>
+              <button
+                id="copy-btn"
+                onclick="handleCopy()"
+                class="flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-all bg-indigo-600 text-white hover:bg-indigo-700 hover:shadow-md"
+              >
+                <i id="copy-icon" data-lucide="copy" class="w-4 h-4 mr-1.5"></i>
+                <span id="copy-text">ກັອບປີ້ Prompt</span>
+              </button>
+            </div>
+            
+            <div id="prompt-result" class="p-4 bg-gray-50 border border-gray-200 rounded-lg whitespace-pre-wrap font-medium text-gray-800 leading-relaxed text-sm md:text-base min-h-[120px]">
+              <!-- ຜົນຮັບ Prompt ຈະສະແດງຢູ່ບ່ອນນີ້ -->
+            </div>
+            
+            <p class="text-xs text-gray-500 mt-3 flex items-center">
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 mr-1"></i>
+              ນຳຂໍ້ຄວາມດ້ານເທິງນີ້ໄປວາງໃສ່ ChatGPT, Gemini ຫຼື ໂປຣແກຣມ AI ທີ່ທ່ານໃຊ້ໄດ້ເລີຍ.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="text-center text-gray-400 text-sm pt-8">
+      ອອກແບບເພື່ອຊ່ວຍໃຫ້ການຂຽນ Prompt ເປັນເລື່ອງງ່າຍສຳລັບທຸກຄົນ
+    </footer>
+  </div>
+
+  <script>
+    // --- ຂໍ້ມູນໝວດໝູ່ ແລະ ແມ່ແບບ (Prompt Templates) ---
+    const promptData = [
+      {
+        id: 'research',
+        title: 'ຄົ້ນຫາ & ຮຽນຮູ້',
+        icon: 'search',
+        color: 'bg-blue-100 text-blue-600',
+        templates: [
+          {
+            id: 'summarize',
+            name: 'ສະຫຼຸບຂໍ້ມູນແບບກະຊັບ',
+            format: 'ຊ່ວຍສະຫຼຸບຂໍ້ມູນກ່ຽວກັບ "{topic}" ໃຫ້ເຂົ້າໃຈງ່າຍໆ. ໂດຍໃຫ້ເນັ້ນໃສ່ຈຸດສຳຄັນຄື "{focus}". ຂໍຄວາມຍາວປະມານ {length} ແລະ ຂຽນເປັນຮູບແບບ {format_type}.',
+            inputs: [
+              { id: 'topic', label: 'ຫົວຂໍ້ (ເຊັ່ນ: ປະຫວັດສາດ AI)', placeholder: 'ປ້ອນຫົວຂໍ້...' },
+              { id: 'focus', label: 'ຈຸດທີ່ຕ້ອງການເນັ້ນ (ເຊັ່ນ: ຜົນກະທົບຕໍ່ອະນາຄົດ)', placeholder: 'ປ້ອນຈຸດເນັ້ນ...' },
+              { id: 'length', label: 'ຄວາມຍາວ (ເຊັ່ນ: 3 ຫຍໍ້ໜ້າ, 5 ຂໍ້ຫຼັກ)', placeholder: 'ເຊັ່ນ: 5 ຂໍ້ຫຼັກ' },
+              { id: 'format_type', label: 'ຮູບແບບການນຳສະເໜີ (ເຊັ່ນ: Bullet points, ຕາຕະລາງ)', placeholder: 'ເຊັ່ນ: Bullet points' }
+            ]
+          },
+          {
+            id: 'explain_eli5',
+            name: 'ອະທິບາຍໃຫ້ເດັກນ້ອຍຟັງ (ELI5)',
+            format: 'ຊ່ວຍອະທິບາຍເລື່ອງ "{topic}" ໃຫ້ຄົນທີ່ບໍ່ມີພື້ນຖານເລີຍ ຫຼື ເດັກນ້ອຍອາຍຸ 10 ປີເຂົ້າໃຈງ່າຍໆ. ໂດຍໃຊ້ການປຽບທຽບ (Analogy) ກັບ "{analogy_item}".',
+            inputs: [
+              { id: 'topic', label: 'ຫົວຂໍ້ທີ່ຊັບຊ້ອນ (ເຊັ່ນ: Blockchain, Quantum Computing)', placeholder: 'ປ້ອນຫົວຂໍ້...' },
+              { id: 'analogy_item', label: 'ສິ່ງທີ່ຢາກໃຫ້ປຽບທຽບ (ເຊັ່ນ: ຊີວິດປະຈຳວັນ, ການຫຼິ້ນເກມ)', placeholder: 'ເຊັ່ນ: ການເຮັດອາຫານ' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'coding',
+        title: 'ຂຽນໂຄດ & ສ້າງເວັບ',
+        icon: 'code',
+        color: 'bg-green-100 text-green-600',
+        templates: [
+          {
+            id: 'create_web',
+            name: 'ສ້າງໜ້າເວັບ (Webpage)',
+            format: 'ຂ້ອຍຕ້ອງການສ້າງໜ້າເວັບ "{web_type}". ກະລຸນາຂຽນໂຄດໂດຍໃຊ້ {tech_stack}. ໜ້າເວັບນີ້ຕ້ອງມີຟັງຊັນການເຮັດວຽກຫຼັກໆຄື: {features}. ຂໍໃຫ້ໂຄດມີຄວາມສະອາດ (Clean code) ແລະ ຮອງຮັບ Responsive ໃຊ້ງານເທິງມືຖືໄດ້.',
+            inputs: [
+              { id: 'web_type', label: 'ປະເພດເວັບ (ເຊັ່ນ: ແອັບບັນທຶກລາຍຮັບ-ລາຍຈ່າຍ, ໜ້າ Profile)', placeholder: 'ເຊັ່ນ: ໜ້າ Login' },
+              { id: 'tech_stack', label: 'ພາສາ/ເທັກໂນໂລຊີ (ເຊັ່ນ: HTML+Tailwind, React, Vue)', placeholder: 'ເຊັ່ນ: HTML ແລະ Tailwind CSS' },
+              { id: 'features', label: 'ຟັງຊັນທີ່ຕ້ອງການ (ເຊັ່ນ: ມີປຸ່ມປ່ຽນສີດຳ/ຂາວ, ມີອະນິເມຊັນ)', placeholder: 'ເຊັ່ນ: ມີແບບຟອມ ແລະ ປຸ່ມ Submit' }
+            ]
+          },
+          {
+            id: 'debug_code',
+            name: 'ຊອກຫາ ແລະ ແກ້ໄຂບັກ (Debug)',
+            format: 'ຂ້ອຍຕິດບັນຫາ Error: "{error_message}" ໃນໂຄດພາສາ {language} ຂອງຂ້ອຍ. ຊ່ວຍອະທິບາຍສາເຫດທີ່ເຮັດໃຫ້ເກີດ Error ນີ້ ແລະ ສະເໜີວິທີແກ້ໄຂພ້ອມກັບຂຽນໂຄດທີ່ຖືກຕ້ອງໃຫ້ເບິ່ງແດ່.\n\nໂຄດຂອງຂ້ອຍ:\n{code_snippet}',
+            inputs: [
+              { id: 'error_message', label: 'ຂໍ້ຄວາມ Error (ຖ້າມີ)', placeholder: 'ເຊັ່ນ: Null Reference Exception...' },
+              { id: 'language', label: 'ພາສາທີ່ໃຊ້ (ເຊັ່ນ: Python, JavaScript)', placeholder: 'ເຊັ່ນ: JavaScript' },
+              { id: 'code_snippet', label: 'ໂຄດທີ່ມີບັນຫາ (ວາງໂຄດຂອງທ່ານບ່ອນນີ້)', placeholder: 'ວາງໂຄດບ່ອນນີ້...' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'writing',
+        title: 'ສ້າງເນື້ອຫາ & ບົດຄວາມ',
+        icon: 'pen-tool',
+        color: 'bg-purple-100 text-purple-600',
+        templates: [
+          {
+            id: 'social_post',
+            name: 'ຂຽນໂພສ Social Media',
+            format: 'ຂຽນແຄັບຊັນສຳລັບ {platform} ເພື່ອໂປຣໂໝດ "{product}". ກຸ່ມເປົ້າໝາຍແມ່ນ {target_audience}. ຂໍໃຫ້ຂຽນດ້ວຍໂທນສຽງແບບ {tone} ແລະ ຢ່າລືມໃສ່ Hashtag ທີ່ກ່ຽວຂ້ອງນຳ.',
+            inputs: [
+              { id: 'platform', label: 'ແພລັດຟອມ (ເຊັ່ນ: Facebook, TikTok, IG)', placeholder: 'ເຊັ່ນ: Facebook' },
+              { id: 'product', label: 'ສິນຄ້າ/ບໍລິການ (ເຊັ່ນ: ຮ້ານກາເຟເປີດໃໝ່, ເກີບຜ້າໃບ)', placeholder: 'ປ້ອນສິນຄ້າ...' },
+              { id: 'target_audience', label: 'ກຸ່ມເປົ້າໝາຍ (ເຊັ່ນ: ໄວລຸ້ນ, ຄົນເຮັດວຽກ)', placeholder: 'ເຊັ່ນ: ນັກສຶກສາ' },
+              { id: 'tone', label: 'ໂທນສຽງ (ເຊັ່ນ: ມ່ວນຊື່ນ, ເປັນທາງການ, ຕື່ນເຕັ້ນ)', placeholder: 'ເຊັ່ນ: ເປັນກັນເອງ ແລະ ມ່ວນຊື່ນ' }
+            ]
+          },
+          {
+            id: 'blog_outline',
+            name: 'ສ້າງໂຄງຮ່າງບົດຄວາມ (Outline)',
+            format: 'ຊ່ວຍວາງໂຄງຮ່າງບົດຄວາມ Blog ສຳລັບຫົວຂໍ້: "{title}". ຈຸດປະສົງຂອງບົດຄວາມແມ່ນເພື່ອ {purpose}. ຂໍໃຫ້ແບ່ງເປັນ 4-5 ຫົວຂໍ້ຍ່ອຍທີ່ໜ້າສົນໃຈ ແລະ ມີການແນະນຳ (Intro) ກັບ ສະຫຼຸບ (Conclusion).',
+            inputs: [
+              { id: 'title', label: 'ຫົວຂໍ້ບົດຄວາມ', placeholder: 'ເຊັ່ນ: 5 ວິທີເກັບເງິນສຳລັບໄວຮຽນ' },
+              { id: 'purpose', label: 'ຈຸດປະສົງ (ເຊັ່ນ: ໃຫ້ຄວາມຮູ້, ເພີ່ມຍອດຂາຍ)', placeholder: 'ເຊັ່ນ: ໃຫ້ຄວາມຮູ້ພື້ນຖານ' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'email',
+        title: 'ອີເມວ & ການສື່ສານ',
+        icon: 'mail',
+        color: 'bg-yellow-100 text-yellow-700',
+        templates: [
+          {
+            id: 'formal_email',
+            name: 'ຂຽນອີເມວເປັນທາງການ',
+            format: 'ຊ່ວຍຂຽນອີເມວເປັນທາງການ (Formal email) ເຖິງ "{recipient}". ຈຸດປະສົງຂອງອີເມວນີ້ແມ່ນເພື່ອ "{purpose}". ຂໍໃຫ້ໃຊ້ພາສາທີ່ສຸພາບ, ເປັນມືອາຊີບ. ລົງທ້າຍຊື່ຜູ້ສົ່ງແມ່ນ "{sender_name}".',
+            inputs: [
+              { id: 'recipient', label: 'ຜູ້ຮັບ (ເຊັ່ນ: ຜູ້ຈັດການ, ລູກຄ້າ, ອາຈານ)', placeholder: 'ເຊັ່ນ: ຜູ້ບໍລິຫານບໍລິສັດ XYZ' },
+              { id: 'purpose', label: 'ຈຸດປະສົງ (ເຊັ່ນ: ຂໍລາພັກ, ສະເໜີໂປຣເຈັກ)', placeholder: 'ເຊັ່ນ: ຂໍນຳສະເໜີຜົນງານ' },
+              { id: 'sender_name', label: 'ຊື່ຂອງທ່ານ (ຜູ້ສົ່ງ)', placeholder: 'ປ້ອນຊື່ຂອງທ່ານ...' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'image',
+        title: 'ສ້າງຮູບພາບ (Midjourney/DALL-E)',
+        icon: 'image',
+        color: 'bg-pink-100 text-pink-600',
+        templates: [
+          {
+            id: 'image_gen',
+            name: 'Prompt ແຕ້ມຮູບລາຍລະອຽດສູງ',
+            format: 'Generate an image of {subject}. The environment/background should be {background}. Style of the image: {style}. Lighting should be {lighting}, 8k resolution, highly detailed, masterpiece --ar {aspect_ratio}',
+            inputs: [
+              { id: 'subject', label: 'ສິ່ງທີ່ຕ້ອງການແຕ້ມ (Subject - ຂຽນເປັນພາສາອັງກິດ)', placeholder: 'e.g., A cybernetic cat with neon glasses' },
+              { id: 'background', label: 'ພື້ນຫຼັງ (Background)', placeholder: 'e.g., rainy cyberpunk city street' },
+              { id: 'style', label: 'ສະໄຕລ໌ຮູບ (ເຊັ່ນ: Photorealistic, Anime, Oil painting)', placeholder: 'e.g., Photorealistic, cinematic' },
+              { id: 'lighting', label: 'ແສງສີ (Lighting)', placeholder: 'e.g., neon lighting, dramatic shadows' },
+              { id: 'aspect_ratio', label: 'ຂະໜາດຮູບ (ເຊັ່ນ: 16:9, 1:1, 9:16)', placeholder: '16:9' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'roleplay',
+        title: 'ສວມບົດບາດ (Roleplay)',
+        icon: 'users',
+        color: 'bg-orange-100 text-orange-600',
+        templates: [
+          {
+            id: 'expert_advisor',
+            name: 'ຂໍຄຳປຶກສາຈາກຜູ້ຊ່ຽວຊານ',
+            format: 'ໃຫ້ເຈົ້າສວມບົດບາດເປັນ {expert_role} ທີ່ມີປະສົບການຫຼາຍກວ່າ 10 ປີ. ຂ້ອຍຕ້ອງການປຶກສາເຈົ້າກ່ຽວກັບ: "{problem}". ຊ່ວຍວິເຄາະບັນຫານີ້ ແລະ ໃຫ້ຄຳແນະນຳທີ່ນຳໄປໃຊ້ໄດ້ຈິງເປັນຂໍ້ໆ.',
+            inputs: [
+              { id: 'expert_role', label: 'ບົດບາດ (ເຊັ່ນ: ໝໍ, ທະນາຍຄວາມ, ຜູ້ຊ່ຽວຊານການຕະຫຼາດ)', placeholder: 'ເຊັ່ນ: ຜູ້ຊ່ຽວຊານດ້ານການເງິນສ່ວນບຸກຄົນ' },
+              { id: 'problem', label: 'ບັນຫາຂອງທ່ານ', placeholder: 'ເຊັ່ນ: ຢາກເລີ່ມລົງທຶນແຕ່ມີເງິນເດືອນໜ້ອຍ' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Variables ເພື່ອເກັບຄ່າ State
+    let selectedCategory = promptData[0];
+    let selectedTemplate = promptData[0].templates[0];
+    let inputValues = {};
+    let generatedPrompt = '';
+
+    // Elements
+    const categoriesContainer = document.getElementById('categories-container');
+    const templatesContainer = document.getElementById('templates-container');
+    const inputsContainer = document.getElementById('inputs-container');
+    const promptResultContainer = document.getElementById('prompt-result');
+
+    // ຟັງຊັນສຳລັບການເລີ່ມຕົ້ນ (Init)
+    function init() {
+      renderCategories();
+      renderTemplates();
+      resetInputsAndRender();
+    }
+
+    // 1. Render ໝວດໝູ່ (Categories)
+    function renderCategories() {
+      categoriesContainer.innerHTML = promptData.map(cat => {
+        const isSelected = selectedCategory.id === cat.id;
+        const activeClass = isSelected 
+          ? 'border-indigo-500 shadow-md bg-white ring-1 ring-indigo-500' 
+          : 'border-gray-200 bg-white hover:border-indigo-300 hover:bg-indigo-50';
+          
+        return `
+          <button
+            onclick="selectCategory('${cat.id}')"
+            class="flex items-center p-3 rounded-xl border transition-all text-left w-full ${activeClass}"
+          >
+            <div class="p-2 rounded-lg mr-3 flex items-center justify-center ${cat.color}">
+              <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+            </div>
+            <span class="font-medium text-gray-700">${cat.title}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // ເມື່ອກົດເລືອກໝວດໝູ່ໃໝ່
+    function selectCategory(catId) {
+      selectedCategory = promptData.find(c => c.id === catId);
+      selectedTemplate = selectedCategory.templates[0];
+      renderCategories();
+      renderTemplates();
+      resetInputsAndRender();
+    }
+
+    // 2. Render ຮູບແບບ (Templates)
+    function renderTemplates() {
+      templatesContainer.innerHTML = selectedCategory.templates.map(tpl => {
+        const isSelected = selectedTemplate.id === tpl.id;
+        const activeClass = isSelected
+          ? 'bg-indigo-600 text-white shadow-sm'
+          : 'bg-gray-100 text-gray-600 hover:bg-gray-200';
+          
+        return `
+          <button
+            onclick="selectTemplate('${tpl.id}')"
+            class="px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeClass}"
+          >
+            ${tpl.name}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ເມື່ອກົດເລືອກ Template ໃໝ່
+    function selectTemplate(tplId) {
+      selectedTemplate = selectedCategory.templates.find(t => t.id === tplId);
+      renderTemplates();
+      resetInputsAndRender();
+    }
+
+    // 3. Render ຊ່ອງຕື່ມຂໍ້ມູນ (Inputs)
+    function resetInputsAndRender() {
+      inputValues = {};
+      selectedTemplate.inputs.forEach(input => {
+        inputValues[input.id] = '';
+      });
+      renderInputs();
+      updatePrompt();
+    }
+
+    function renderInputs() {
+      inputsContainer.innerHTML = selectedTemplate.inputs.map(input => {
+        const value = inputValues[input.id] || '';
+        let inputHtml = '';
+        
+        if (input.id === 'code_snippet') {
+          inputHtml = `
+            <textarea
+              class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition font-mono text-sm h-32"
+              placeholder="${input.placeholder}"
+              oninput="handleInputChange('${input.id}', this.value)"
+            >${value}</textarea>
+          `;
+        } else {
+          inputHtml = `
+            <input
+              type="text"
+              class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"
+              placeholder="${input.placeholder}"
+              value="${value}"
+              oninput="handleInputChange('${input.id}', this.value)"
+            />
+          `;
+        }
+        
+        return `
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              ${input.label}
+            </label>
+            ${inputHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ເມື່ອມີການພິມຂໍ້ມູນ
+    function handleInputChange(id, value) {
+      inputValues[id] = value;
+      updatePrompt();
+    }
+
+    // 4. Update ຜົນລັບ Prompt
+    function updatePrompt() {
+      let result = selectedTemplate.format;
+      Object.keys(inputValues).forEach(key => {
+        const val = inputValues[key] || `[${key}]`; // ຖ້າວ່າງເປົ່າ ໃຫ້ສະແດງເປັນ bracket ໄວ້ກ່ອນ
+        const regex = new RegExp(`{${key}}`, 'g');
+        result = result.replace(regex, val);
+      });
+      generatedPrompt = result;
+      promptResultContainer.textContent = generatedPrompt;
+    }
+
+    // ຟັງຊັນສຳລັບການ Copy
+    function handleCopy() {
+      navigator.clipboard.writeText(generatedPrompt).then(() => {
+        const btn = document.getElementById('copy-btn');
+        const icon = document.getElementById('copy-icon');
+        const text = document.getElementById('copy-text');
+        
+        // ປ່ຽນຮູບແບບປຸ່ມເມື່ອ Copy ສຳເລັດ
+        btn.classList.remove('bg-indigo-600', 'text-white', 'hover:bg-indigo-700');
+        btn.classList.add('bg-green-100', 'text-green-700');
+        
+        icon.setAttribute('data-lucide', 'check-circle-2');
+        text.textContent = 'ກັອບປີ້ແລ້ວ!';
+        lucide.createIcons();
+        
+        // ຄືນຄ່າເດີມຫຼັງຈາກ 2 ວິນາທີ
+        setTimeout(() => {
+          btn.classList.add('bg-indigo-600', 'text-white', 'hover:bg-indigo-700');
+          btn.classList.remove('bg-green-100', 'text-green-700');
+          
+          icon.setAttribute('data-lucide', 'copy');
+          text.textContent = 'ກັອບປີ້ Prompt';
+          lucide.createIcons();
+        }, 2000);
+      });
+    }
+
+    // ເລີ່ມຕົ້ນການເຮັດວຽກເມື່ອໜ້າເວັບໂຫຼດສຳເລັດ
+    document.addEventListener('DOMContentLoaded', () => {
+      init();
+    });
+
+  </script>
+</body>
+</html>
